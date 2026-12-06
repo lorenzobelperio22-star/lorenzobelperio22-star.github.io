@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Auto">
+<title>Computer di bordo</title>
+<style>
+:root{--bg:#e9ebf0;--fg:#14151a;--mut:#626773;--card:#fff;--line:#d3d7df;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#07080a;--fg:#f3f4f6;--mut:#8a909b;--card:#14161b;--line:#23262d}}
+:root[data-theme="dark"]{--bg:#07080a;--fg:#f3f4f6;--mut:#8a909b;--card:#14161b;--line:#23262d}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;height:100%;background:var(--bg);color:var(--fg);font-family:-apple-system,"SF Pro Rounded",system-ui,"Segoe UI",sans-serif;padding:10px max(12px,env(safe-area-inset-right,0px)) 10px max(12px,env(safe-area-inset-left,0px));-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+main{height:100%;display:grid;grid-template-columns:100px minmax(0,1.55fr) minmax(0,1fr);grid-template-columns:clamp(84px,15vw,118px) minmax(0,1.55fr) minmax(0,1fr);gap:10px}
+.card{position:relative;background:var(--card);border:1px solid var(--line);border-radius:26px;padding:12px 16px;min-height:0}
+.dock{display:flex;flex-direction:column;gap:10px;min-height:0}
+.app{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;border-radius:26px;color:#fff;text-decoration:none;font-weight:700;font-size:13px;text-align:center;background:var(--c);transition:transform .08s}
+.app:active{transform:scale(.94)}
+.app i{font-style:normal;font-size:36px;font-size:clamp(30px,10vh,44px);line-height:1}
+.speed{display:flex;flex-direction:column;justify-content:space-between;gap:6px}
+#gps{font-size:13px;color:var(--mut)}
+.num{display:flex;align-items:baseline;gap:8px}
+.num b{font-size:120px;font-size:clamp(72px,36vh,190px);font-weight:800;letter-spacing:-.05em;line-height:.9;font-variant-numeric:tabular-nums}
+.num span{font-size:20px;font-size:clamp(16px,5vh,24px);font-weight:600;color:var(--mut)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.kv small{display:block;font-size:13px;color:var(--mut);margin-bottom:2px}
+.kv b{font-size:26px;font-size:clamp(20px,7vh,30px);font-weight:700;font-variant-numeric:tabular-nums}
+.mini{font:inherit;font-size:12px;color:var(--mut);background:none;border:1px solid var(--line);border-radius:999px;padding:2px 8px;margin-left:6px}
+.side{display:flex;flex-direction:column;gap:10px;min-height:0}
+.clock b{display:block;font-size:60px;font-size:clamp(40px,17vh,84px);font-weight:700;letter-spacing:-.035em;line-height:1;font-variant-numeric:tabular-nums}
+.clock small{font-size:14px;color:var(--mut);text-transform:capitalize}
+.th{position:absolute;top:6px;right:6px;width:44px;height:44px;border-radius:50%;border:0;background:none;color:var(--mut);font-size:20px}
+.temp{flex:1;display:flex;flex-direction:column;justify-content:center;gap:2px;color:var(--fg);text-decoration:none}
+.temp i{font-style:normal;font-size:34px;font-size:clamp(28px,9vh,40px);line-height:1}
+.temp b{font-size:18px}
+.temp small{font-size:13px;color:var(--mut)}
+@media (orientation:portrait){body{overflow:auto}main{height:auto;grid-template-columns:1fr;grid-template-rows:auto}.dock{flex-direction:row;height:90px}.num b{font-size:96px}.clock b{font-size:56px}}
+</style>
+</head>
+<body>
+<main>
+  <nav class="dock">
+    <a class="app" style="--c:#1a9f4b" href="spotify://"><i>🎧</i>Spotify</a>
+    <a class="app" style="--c:#2f6fe4" href="comgooglemaps://"><i>📍</i>Google Maps</a>
+  </nav>
+  <section class="card speed">
+    <div id="gps">Tocca lo schermo per attivare il GPS</div>
+    <div class="num"><b id="spd">--</b><span>km/h</span></div>
+    <div class="row">
+      <div class="kv"><small>Distanza totale<button class="mini" id="rst">Azzera</button></small><b id="km">0,0 km</b></div>
+      <div class="kv"><small>Altitudine</small><b id="alt">-- m</b></div>
+    </div>
+  </section>
+  <div class="side">
+    <section class="card clock"><button class="th" id="th" aria-label="Cambia tema">☾</button><b id="clock">--:--</b><small id="date"></small></section>
+    <a class="card temp" href="shortcuts://run-shortcut?name=Temperatura"><i>🌡️</i><b>Temperatura</b><small>Tocca per leggerla</small></a>
+    <section class="card row">
+      <div class="kv"><small>Direzione</small><b id="dir">--</b></div>
+      <div class="kv"><small>Vel. max</small><b id="max">0</b></div>
+    </section>
+  </div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const root=document.documentElement;
+const fmt=(n,d)=>n.toLocaleString('it-IT',{minimumFractionDigits:d,maximumFractionDigits:d});
+const DIRS=['N','NE','E','SE','S','SO','O','NO'];
+let tripM=0,maxK=0,last=null,watch=null,armed=0,saved=0;
+try{
+  tripM=parseFloat(localStorage.getItem('car:km'))||0;
+  const t=localStorage.getItem('car:theme');
+  if(t==='dark'||t==='light')root.dataset.theme=t;
+}catch(_){}
+function dist(a,b){
+  const r=Math.PI/180,x=(b.latitude-a.latitude)*r,y=(b.longitude-a.longitude)*r;
+  const h=Math.sin(x/2)**2+Math.cos(a.latitude*r)*Math.cos(b.latitude*r)*Math.sin(y/2)**2;
+  return 12742000*Math.asin(Math.sqrt(h));
+}
+function onPos(p){
+  const c=p.coords,good=c.accuracy<50;
+  let v=(typeof c.speed==='number'&&c.speed>=0)?c.speed:null;
+  if(last&&good){
+    const d=dist(last,c),dt=(p.timestamp-last.t)/1000;
+    if(v===null&&dt>0)v=d/dt;
+    if(d>3&&(v||0)>0.8)tripM+=d;
+  }
+  if(good)last={latitude:c.latitude,longitude:c.longitude,t:p.timestamp};
+  let k=(v||0)*3.6;if(k<3)k=0;
+  maxK=Math.max(maxK,k);
+  $('spd').textContent=Math.round(k);
+  $('max').textContent=Math.round(maxK);
+  $('km').textContent=fmt(tripM/1000,1)+' km';
+  $('alt').textContent=(typeof c.altitude==='number')?Math.round(c.altitude)+' m':'-- m';
+  $('dir').textContent=(typeof c.heading==='number'&&!isNaN(c.heading)&&k>3)?DIRS[Math.round(c.heading/45)%8]+' '+Math.round(c.heading)+'°':'--';
+  if(Date.now()-saved>10000){saved=Date.now();try{localStorage.setItem('car:km',String(tripM))}catch(_){}}
+}
+function startGps(){
+  if(watch!==null)return;
+  if(!('geolocation' in navigator)){$('gps').textContent='GPS non disponibile';return}
+  $('gps').textContent='Cerco il segnale GPS…';
+  watch=navigator.geolocation.watchPosition(p=>{$('gps').textContent='GPS attivo';onPos(p)},e=>{
+    if(e.code===1){$('gps').textContent='Posizione negata: attivala per Safari';navigator.geolocation.clearWatch(watch);watch=null}
+    else $('gps').textContent='Segnale GPS assente';
+  },{enableHighAccuracy:true,maximumAge:1000,timeout:20000});
+}
+$('rst').onclick=()=>{
+  if(!armed){armed=1;$('rst').textContent='Confermi?';setTimeout(()=>{armed=0;$('rst').textContent='Azzera'},3000);return}
+  armed=0;tripM=0;maxK=0;last=null;
+  $('km').textContent='0,0 km';$('max').textContent='0';$('rst').textContent='Azzera';
+  try{localStorage.setItem('car:km','0')}catch(_){}
+};
+$('th').onclick=()=>{
+  const dark=root.dataset.theme==='dark'||(!root.dataset.theme&&matchMedia('(prefers-color-scheme: dark)').matches);
+  const t=dark?'light':'dark';
+  root.dataset.theme=t;
+  try{localStorage.setItem('car:theme',t)}catch(_){}
+};
+function tick(){
+  const d=new Date();
+  $('clock').textContent=d.toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'});
+  $('date').textContent=d.toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'});
+}
+let wl=null;
+async function lock(){
+  try{
+    if('wakeLock' in navigator&&!wl){
+      wl=await navigator.wakeLock.request('screen');
+      wl.addEventListener('release',()=>{wl=null});
+    }
+  }catch(_){}
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)lock()});
+addEventListener('click',lock,{once:true});
+addEventListener('click',startGps,{once:true});
+$('km').textContent=fmt(tripM/1000,1)+' km';
+tick();setInterval(tick,10000);lock();startGps();
+</script>
+</body>
+</html>
