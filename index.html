@@ -33,18 +33,47 @@ main{height:100%;display:grid;grid-template-columns:100px minmax(0,1.55fr) minma
 .pnl{fill:var(--bg);fill-opacity:.6;stroke:var(--fg);stroke-opacity:.3;stroke-width:2;stroke-linejoin:round}
 .pl{fill:var(--mut);font-size:12px}
 .pv{fill:var(--fg);font-size:17px;font-weight:800;font-style:italic;text-anchor:end;font-variant-numeric:tabular-nums}
-.mk{fill:#ff3b3b}
 .side{display:flex;flex-direction:column;gap:10px;min-height:0}
 .clock b{display:block;font-size:60px;font-size:clamp(40px,17vh,84px);font-weight:700;letter-spacing:-.035em;line-height:1;font-variant-numeric:tabular-nums}
 .clock small{font-size:14px;color:var(--mut);text-transform:capitalize}
-.th{position:absolute;top:6px;right:6px;width:44px;height:44px;border-radius:50%;border:0;background:none;color:var(--mut);font-size:20px}
 .max{flex:1;display:flex;flex-direction:column;justify-content:space-between;gap:6px}
 .max small{font-size:13px;color:var(--mut)}
 .mx{display:flex;align-items:baseline;gap:6px}
 .mx b{font-size:44px;font-size:clamp(34px,13vh,60px);font-weight:800;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums}
 .mx span{font-size:14px;font-weight:600;color:var(--mut)}
-#gps{display:block;font-size:12px;color:var(--mut);margin-bottom:6px}
+#gps{font-size:12px;color:var(--mut)}
+.gl{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.bars{display:flex;align-items:flex-end;gap:2px;height:16px;flex:none}
+.bars i{display:block;width:4px;background:var(--fg);opacity:.18;border-radius:1px}
+.bars i:nth-child(1){height:5px}.bars i:nth-child(2){height:8px}.bars i:nth-child(3){height:12px}.bars i:nth-child(4){height:16px}
+.bars.l1 i:nth-child(-n+1){background:#ff5a4d;opacity:1}
+.bars.l2 i:nth-child(-n+2){background:#ffb02e;opacity:1}
+.bars.l3 i:nth-child(-n+3),.bars.l4 i{background:#3ddc84;opacity:1}
 .mini{font:inherit;font-size:14px;font-weight:600;color:var(--fg);background:none;border:1px solid var(--line);border-radius:999px;padding:0 14px;min-height:40px}
+.gear{position:absolute;top:6px;left:6px;width:44px;height:44px;border-radius:50%;border:0;background:none;color:var(--mut);font-size:26px;z-index:2}
+.ac small{font-size:13px;color:var(--mut)}
+.at{position:relative;height:10px;margin-top:6px;border-radius:5px;background:var(--line)}
+.at i{position:absolute;top:0;bottom:0;border-radius:5px}
+.at::after{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:2px;margin-left:-1px;background:var(--mut)}
+#dim{position:fixed;left:0;top:0;right:0;bottom:0;background:#000;opacity:0;pointer-events:none;z-index:50}
+#set{position:fixed;left:0;top:0;right:0;bottom:0;z-index:20;background:var(--bg);display:flex;flex-direction:column;gap:10px;padding:calc(10px + env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px))}
+#set[hidden]{display:none}
+.sh{display:flex;justify-content:space-between;align-items:center}
+.sh span{font-size:17px;font-weight:800;font-style:italic;letter-spacing:.08em;color:var(--acc)}
+.sb{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sp{display:flex;flex-direction:column;justify-content:space-around;gap:6px}
+.sp h3{margin:0;font-size:14px;font-weight:700;font-style:italic;color:var(--acc);display:flex;justify-content:space-between}
+.sp h3 b{color:var(--fg)}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:36px;margin:0;background:transparent}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:var(--line)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;margin-top:-11px;border-radius:50%;background:var(--acc);border:0}
+.wr{display:flex;align-items:center;justify-content:space-around;gap:10px;flex:1}
+#wheel{position:relative;width:128px;height:128px;flex:none;border-radius:50%;background:conic-gradient(red,yellow,lime,cyan,blue,magenta,red);touch-action:none}
+#wheel::after{content:"";position:absolute;left:24px;top:24px;right:24px;bottom:24px;border-radius:50%;background:var(--card)}
+#wheel span{position:absolute;left:0;right:0;top:50%;margin-top:-9px;text-align:center;font-size:13px;font-weight:700;font-style:italic;color:var(--mut);z-index:1}
+#knob{position:absolute;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px rgba(0,0,0,.4);z-index:2;pointer-events:none;left:64px;top:12px}
+#pvw{display:flex;gap:3px;height:14px}
+#pvw i{display:block;flex:1;border-radius:3px}
 @media (orientation:portrait){body{overflow:auto}main{height:auto;grid-template-columns:1fr;grid-template-rows:auto}.dock{flex-direction:row;height:90px}#gauge{height:380px}}
 </style>
 </head>
@@ -56,13 +85,30 @@ main{height:100%;display:grid;grid-template-columns:100px minmax(0,1.55fr) minma
   </nav>
   <section class="card" id="gauge"></section>
   <div class="side">
-    <section class="card clock"><button class="th" id="th" aria-label="Cambia tema">☾</button><b id="clock">--:--</b><small id="date"></small></section>
+    <section class="card clock"><b id="clock">--:--</b><small id="date"></small></section>
     <section class="card max">
       <div><small>Velocità max</small><div class="mx"><b id="max">0</b><span>km/h</span></div></div>
-      <div><span id="gps">Tocca lo schermo per attivare il GPS</span><button class="mini" id="rst">Azzera viaggio</button></div>
+      <div class="ac"><small>Accelerazione</small><div class="at"><i id="ab"></i></div></div>
+      <div><div class="gl"><span class="bars l0" id="bars"><i></i><i></i><i></i><i></i></span><span id="gps">Tocca lo schermo per attivare il GPS</span></div><button class="mini" id="rst">Azzera viaggio</button></div>
     </section>
   </div>
 </main>
+<div id="set" hidden>
+  <div class="sh"><span>MENU › IMPOSTAZIONI › DISPLAY</span><button class="mini" id="cl">Fatto</button></div>
+  <div class="sb">
+    <section class="card sp">
+      <h3>Luminosità <b id="vb">100%</b></h3><input type="range" id="rb" min="25" max="100" value="100">
+      <h3>Avviso velocità <b id="vl">Off</b></h3><input type="range" id="rl" min="0" max="130" step="10" value="0">
+      <button class="mini" id="tt">Tema</button>
+    </section>
+    <section class="card sp">
+      <h3>Colore tema</h3>
+      <div class="wr"><div id="wheel"><i id="knob"></i><span>Tinta</span></div><button class="mini" id="gr">Sfumato</button></div>
+      <div id="pvw"></div>
+    </section>
+  </div>
+</div>
+<div id="dim"></div>
 <script>
 const $=id=>document.getElementById(id);
 const root=document.documentElement;
@@ -70,10 +116,13 @@ const fmt=(n,d)=>n.toLocaleString('it-IT',{minimumFractionDigits:d,maximumFracti
 const f1=n=>n.toFixed(1);
 const CX=200,CY=168,A0=-120,SW=240,VMAX=100,N=20,R=112,L=R*SW*Math.PI/180;
 const pt=(r,a)=>[CX+r*Math.sin(a*Math.PI/180),CY-r*Math.cos(a*Math.PI/180)];
-const col=f=>'hsl('+((265+100*f)%360).toFixed(0)+',90%,62%)';
+const col=f=>'hsl('+((cfg.h+(cfg.g?100*f:0))%360).toFixed(0)+',90%,62%)';
 let tripM=0,maxK=0,last=null,watch=null,armed=0,saved=0;
+let cfg={h:265,b:100,g:1,lim:0};
+const saveCfg=()=>{try{localStorage.setItem('car:cfg',JSON.stringify(cfg))}catch(_){}};
 try{
   tripM=parseFloat(localStorage.getItem('car:km'))||0;
+  const cc=JSON.parse(localStorage.getItem('car:cfg')||'null');if(cc)cfg=Object.assign(cfg,cc);
   const t=localStorage.getItem('car:theme');
   if(t==='dark'||t==='light')root.dataset.theme=t;
 }catch(_){}
@@ -85,11 +134,14 @@ for(let i=0;i<N;i++){
   segs+=`<polygon id="s${i}" class="sg" points="${p.map(q=>f1(q[0])+','+f1(q[1])).join(' ')}"/>`;
 }
 for(let v=0;v<=VMAX;v+=20){const q=pt(144,A0+SW*v/VMAX);lbls+=`<text class="lbl" x="${f1(q[0])}" y="${f1(q[1]+5)}">${v}</text>`}
-$('gauge').innerHTML=`<svg id="gsvg" viewBox="30 6 340 264" preserveAspectRatio="xMidYMid meet"><defs><radialGradient id="rg"><stop offset="0" stop-color="#a878ff" stop-opacity=".25"/><stop offset="1" stop-color="#a878ff" stop-opacity="0"/></radialGradient></defs><circle cx="${CX}" cy="${CY}" r="130" fill="url(#rg)"/><path class="rim" d="${arcD(160)}"/><path class="rim2" d="${arcD(84)}"/><path id="glow" class="glow" d="${arcD(R)}" stroke="#a878ff" stroke-dasharray="0 ${f1(L)}"/>${segs}${lbls}<polygon id="mk" class="mk" opacity="0" points="${CX},${CY-131} ${CX-5},${CY-141} ${CX+5},${CY-141}" transform="rotate(${A0} ${CX} ${CY})"/><text id="big" class="big" x="${CX}" y="146">0</text><text class="unit" x="${CX}" y="164">KM/H</text><polygon class="pnl" points="136,190 264,190 304,264 96,264"/><text class="pl" x="132" y="218">Distanza</text><text id="dk" class="pv" x="268" y="218">0,0 km</text><text class="pl" x="124" y="246">Altitudine</text><text id="da" class="pv" x="276" y="246">-- m</text></svg>`;
-let cur=0,tgt=0,raf=0,lit=-1;
+$('gauge').innerHTML=`<svg id="gsvg" viewBox="30 6 340 264" preserveAspectRatio="xMidYMid meet"><defs><radialGradient id="rg"><stop id="g0" offset="0" stop-color="#a878ff" stop-opacity=".25"/><stop id="g1" offset="1" stop-color="#a878ff" stop-opacity="0"/></radialGradient></defs><circle cx="${CX}" cy="${CY}" r="130" fill="url(#rg)"/><path class="rim" d="${arcD(160)}"/><path class="rim2" d="${arcD(84)}"/><path id="glow" class="glow" d="${arcD(R)}" stroke="#a878ff" stroke-dasharray="0 ${f1(L)}"/>${segs}${lbls}<text id="big" class="big" x="${CX}" y="146">0</text><text class="unit" x="${CX}" y="164">KM/H</text><polygon class="pnl" points="136,190 264,190 304,264 96,264"/><text class="pl" x="132" y="218">Distanza</text><text id="dk" class="pv" x="268" y="218">0,0 km</text><text class="pl" x="124" y="246">Altitudine</text><text id="da" class="pv" x="276" y="246">-- m</text></svg>`;
+$('gauge').insertAdjacentHTML('beforeend','<button class="gear" id="gb" aria-label="Impostazioni">⚙︎</button>');
+let cur=0,tgt=0,raf=0,lit=-1,ov=false;
 function draw(){
   const fr=Math.min(cur,VMAX)/VMAX,n=Math.min(N-1,Math.floor((cur-1)/5));
   $('big').textContent=Math.round(cur);
+  const over=cfg.lim>0&&cur>cfg.lim;
+  if(over!==ov){ov=over;$('big').style.fill=over?'#ff4d4d':''}
   const g=$('glow');
   g.setAttribute('stroke-dasharray',f1(fr*L)+' '+f1(L));
   g.setAttribute('stroke',col(fr));
@@ -105,10 +157,12 @@ function frame(){
   raf=(cur!==tgt)?requestAnimationFrame(frame):0;
 }
 function setSpeed(k){tgt=k;if(!raf)raf=requestAnimationFrame(frame)}
-function setMark(){
-  const m=$('mk');
-  m.setAttribute('transform','rotate('+(A0+SW*Math.min(maxK,VMAX)/VMAX).toFixed(1)+' '+CX+' '+CY+')');
-  m.setAttribute('opacity',maxK>0?1:0);
+let pv=null,t0=0,acc=0;
+function accel(v,t){
+  if(pv!==null){const dt=(t-t0)/1000;if(dt>0.2&&dt<3)acc=acc*0.7+((v-pv)/dt)*0.3}
+  pv=v;t0=t;
+  const q=Math.max(-1,Math.min(1,acc/4)),b=$('ab').style;
+  b.left=q>=0?'50%':(50+q*50)+'%';b.width=(Math.abs(q)*50)+'%';b.background=q>=0?'var(--acc)':'#ff5a4d';
 }
 function dist(a,b){
   const r=Math.PI/180,x=(b.latitude-a.latitude)*r,y=(b.longitude-a.longitude)*r;
@@ -125,33 +179,32 @@ function onPos(p){
   }
   if(good)last={latitude:c.latitude,longitude:c.longitude,t:p.timestamp};
   let k=(v||0)*3.6;if(k<3)k=0;
-  maxK=Math.max(maxK,k);setMark();
+  maxK=Math.max(maxK,k);accel(v||0,p.timestamp);
   setSpeed(k);
   $('max').textContent=Math.round(maxK);
   $('dk').textContent=fmt(tripM/1000,1)+' km';
   $('da').textContent=(typeof c.altitude==='number')?Math.round(c.altitude)+' m':'-- m';
   if(Date.now()-saved>10000){saved=Date.now();try{localStorage.setItem('car:km',String(tripM))}catch(_){}}
 }
+function setGps(l,t){$('bars').className='bars l'+l;$('gps').textContent=t}
 function startGps(){
   if(watch!==null)return;
-  if(!('geolocation' in navigator)){$('gps').textContent='GPS non disponibile';return}
-  $('gps').textContent='Cerco il segnale GPS…';
-  watch=navigator.geolocation.watchPosition(p=>{$('gps').textContent='GPS attivo';onPos(p)},e=>{
-    if(e.code===1){$('gps').textContent='Posizione negata: attivala per Safari';navigator.geolocation.clearWatch(watch);watch=null}
-    else $('gps').textContent='Segnale GPS assente';
+  if(!('geolocation' in navigator)){setGps(0,'GPS non disponibile');return}
+  setGps(0,'Cerco il segnale GPS…');
+  watch=navigator.geolocation.watchPosition(p=>{
+    const a=p.coords.accuracy;
+    if(a<=10)setGps(4,'GPS forte');else if(a<=25)setGps(3,'GPS buono');else if(a<=50)setGps(2,'GPS medio');else setGps(1,'GPS debole');
+    onPos(p);
+  },e=>{
+    if(e.code===1){setGps(0,'Posizione negata');navigator.geolocation.clearWatch(watch);watch=null}
+    else setGps(0,'Segnale GPS assente');
   },{enableHighAccuracy:true,maximumAge:1000,timeout:20000});
 }
 $('rst').onclick=()=>{
   if(!armed){armed=1;$('rst').textContent='Confermi?';setTimeout(()=>{armed=0;$('rst').textContent='Azzera viaggio'},3000);return}
-  armed=0;tripM=0;maxK=0;last=null;setMark();
+  armed=0;tripM=0;maxK=0;last=null;
   $('dk').textContent='0,0 km';$('max').textContent='0';$('rst').textContent='Azzera viaggio';
   try{localStorage.setItem('car:km','0')}catch(_){}
-};
-$('th').onclick=()=>{
-  const dark=root.dataset.theme==='dark'||(!root.dataset.theme&&matchMedia('(prefers-color-scheme: dark)').matches);
-  const t=dark?'light':'dark';
-  root.dataset.theme=t;
-  try{localStorage.setItem('car:theme',t)}catch(_){}
 };
 function tick(){
   const dt=new Date();
@@ -171,7 +224,43 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)lock()});
 addEventListener('click',lock,{once:true});
 addEventListener('click',startGps,{once:true});
 $('dk').textContent=fmt(tripM/1000,1)+' km';
-draw();tick();setInterval(tick,10000);lock();startGps();
+function isDark(){return root.dataset.theme==='dark'||(!root.dataset.theme&&matchMedia('(prefers-color-scheme: dark)').matches)}
+function applyCfg(){
+  const dk=isDark(),hh=Math.round(cfg.h);
+  root.style.setProperty('--acc','hsl('+hh+',90%,'+(dk?68:46)+'%)');
+  ['g0','g1'].forEach(id=>$(id).setAttribute('stop-color','hsl('+hh+',90%,62%)'));
+  $('dim').style.opacity=((100-cfg.b)/100*.85).toFixed(2);
+  $('vb').textContent=cfg.b+'%';
+  $('vl').textContent=cfg.lim?cfg.lim+' km/h':'Off';
+  $('rb').value=cfg.b;$('rl').value=cfg.lim;
+  $('gr').textContent='Sfumato: '+(cfg.g?'sì':'no');
+  $('tt').textContent='Tema: '+(dk?'scuro':'chiaro');
+  const a=cfg.h*Math.PI/180;
+  $('knob').style.left=(64+52*Math.sin(a)).toFixed(1)+'px';
+  $('knob').style.top=(64-52*Math.cos(a)).toFixed(1)+'px';
+  const pw=$('pvw');
+  if(!pw.firstChild){for(let i=0;i<N;i++)pw.appendChild(document.createElement('i'))}
+  Array.prototype.forEach.call(pw.children,(e,i)=>{e.style.background=col(i/(N-1))});
+  lit=-2;draw();
+}
+function hueAt(x,y){
+  const r=$('wheel').getBoundingClientRect();
+  cfg.h=(Math.atan2(x-(r.left+r.width/2),-(y-(r.top+r.height/2)))*180/Math.PI+360)%360;
+  applyCfg();saveCfg();
+}
+const wh=$('wheel');let drag=false;
+wh.addEventListener('touchstart',e=>{e.preventDefault();hueAt(e.touches[0].clientX,e.touches[0].clientY)},{passive:false});
+wh.addEventListener('touchmove',e=>{e.preventDefault();hueAt(e.touches[0].clientX,e.touches[0].clientY)},{passive:false});
+wh.addEventListener('mousedown',e=>{drag=true;hueAt(e.clientX,e.clientY)});
+addEventListener('mousemove',e=>{if(drag)hueAt(e.clientX,e.clientY)});
+addEventListener('mouseup',()=>{drag=false});
+$('rb').oninput=e=>{cfg.b=+e.target.value;applyCfg();saveCfg()};
+$('rl').oninput=e=>{cfg.lim=+e.target.value;applyCfg();saveCfg()};
+$('gr').onclick=()=>{cfg.g=cfg.g?0:1;applyCfg();saveCfg()};
+$('tt').onclick=()=>{const t=isDark()?'light':'dark';root.dataset.theme=t;try{localStorage.setItem('car:theme',t)}catch(_){};applyCfg()};
+$('gb').onclick=()=>{$('set').hidden=false};
+$('cl').onclick=()=>{$('set').hidden=true};
+applyCfg();tick();setInterval(tick,10000);lock();startGps();
 </script>
 </body>
 </html>
